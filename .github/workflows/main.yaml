@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, tugas-9-flutter]
   pull_request:
 
 concurrency:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Build release APK
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL || 'http://10.0.2.2:8000' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://naufal-khairiy-portofolio.pws.cs.ui.ac.id' }}
         run: flutter build apk --release --dart-define="API_BASE_URL=$API_BASE_URL"
 
       - name: Upload APK
