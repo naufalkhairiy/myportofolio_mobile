@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -43,14 +44,23 @@ class ItemCard extends StatelessWidget {
             return;
           }
 
-          if (item.name == 'Tambah Edukasi') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const EducationFormPage(),
-              ),
+          if (item.name == 'Lihat Edukasi') {
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const EducationListScreen()),
             );
+            return;
+          }
 
+          if (item.name == 'Tambah Edukasi') {
+            final allowed = await ensureLoggedIn(context);
+            if (!context.mounted || !allowed) return;
+            final created = await Navigator.of(context).push<bool>(
+              MaterialPageRoute(builder: (_) => const EducationFormPage()),
+            );
+            if (!context.mounted || created != true) return;
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const EducationListScreen()),
+            );
             return;
           }
 
