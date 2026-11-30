@@ -1,5 +1,9 @@
 # My Portfolio Mobile
 
+[![CI](https://github.com/naufalkhairiy/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=tugas-9-flutter)](https://github.com/naufalkhairiy/myportofolio_mobile/actions/workflows/main.yaml)
+
+Untuk setup terbaru, lihat [Setup dan CI/CD Assignment 9](#setup-dan-cicd-assignment-9).
+
 Aplikasi portofolio pribadi berbasis Flutter yang dibuat untuk mata kuliah Pemrograman Berbasis Platform di Universitas Indonesia.
 
 ## Author
@@ -23,7 +27,7 @@ Pada Tugas 8, aplikasi dikembangkan lebih lanjut dengan menambahkan halaman Tamb
 
 Sebagai fitur tambahan, terdapat Switch untuk menandai apakah pendidikan masih berlangsung. Fitur ini menentukan apakah input tahun selesai perlu diisi serta memastikan tahun selesai tidak lebih awal daripada tahun mulai.
 
-Aplikasi saat ini masih berfokus pada implementasi antarmuka Flutter dan belum terhubung langsung dengan backend Django. Data formulir ditampilkan melalui dialog sebagai simulasi penyimpanan.
+Pada Tugas 8, penyimpanan masih disimulasikan melalui dialog. Tutorial 10 dan Assignment 9 mengintegrasikan Project dan Education dengan backend Django.
 
 Repository website Django dapat diakses melalui:
 https://github.com/naufalkhairiy/myportofolio
@@ -127,12 +131,13 @@ cd myportofolio_mobile
 
 ```bash
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs
 ```
 
 5. Jalankan aplikasi melalui Google Chrome:
 
 ```bash
-flutter run -d chrome
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
 6. Periksa kualitas kode:
@@ -713,3 +718,56 @@ Secara keseluruhan, AI berperan sebagai alat bantu pembelajaran, implementasi, d
 - [PBP Tutorial 8](https://pbp.cs.ui.ac.id/tutorial/tutorial-8.html)
 - [PBP Individual Assignment 7](https://pbp.cs.ui.ac.id/assignments/individual/tugas-7.html)
 - [MyPortfolio Django Repository](https://github.com/naufalkhairiy/myportofolio)
+
+
+### Tugas 9 - Flutter Backend Integration, Authentication, and CI/CD
+
+- Mengintegrasikan Education dengan endpoint DRF `/api/v1/education/`.
+- Membuat model JSON bertipe kuat dengan UUID, tahun selesai nullable, dan field star read-only.
+- Menampilkan daftar publik, detail seluruh field, loading, empty, error/Retry dan pull-to-refresh.
+- Menggunakan `ensureLoggedIn` sebelum membuka form dan mengirim POST dengan header token.
+- Mempertahankan Switch pendidikan berlangsung, validasi tahun, dan menambahkan website serta deskripsi opsional.
+- Memuat ulang daftar setelah berhasil menyimpan. Pada 401, menghapus sesi lokal, meminta login ulang, dan mempertahankan input; 403 ditangani sebagai kegagalan izin.
+- Menambahkan automated tests dengan MockClient untuk serialization, GET publik, POST token, status error, session recovery, serta widget tests untuk navigasi dan integrasi form.
+- Menggunakan branch tugas-9-flutter dan conventional commits terpisah.
+
+### Setup dan CI/CD Assignment 9
+
+Backend Django: https://github.com/naufalkhairiy/myportofolio/tree/tugas-9-education-auth
+
+URL deployment yang dikonfigurasi: https://naufal-khairiy-portofolio.pws.cs.ui.ac.id
+
+Deployment versi terbaru belum terverifikasi. Untuk setup lokal, clone backend tersebut, pasang dependency sesuai README Django, jalankan `python manage.py migrate` dan `python manage.py runserver`. Gunakan akun owner/editor yang memiliki izin menulis.
+
+```bash
+git clone -b tugas-9-flutter https://github.com/naufalkhairiy/myportofolio_mobile.git
+cd myportofolio_mobile
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Pada Android emulator gunakan `--dart-define=API_BASE_URL=http://10.0.2.2:8000`. Untuk deployment HTTPS, gunakan URL backend yang telah diverifikasi. Token dan password tidak boleh disimpan pada source code.
+
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+Workflow CI menjalankan code generation, format, analyzer dan tests melalui reusable workflow. Job berikutnya membangun release APK dan mengunggah artefak bernama `app-release-apk`. Periksa hasil aktual pada tab Actions. Untuk pengujian end-to-end, buka daftar sebagai guest, login melalui Tambah Edukasi, simpan entri valid dan cek halaman Django; hapus token melalui Django Admin lalu kirim form untuk menguji 401, dan lakukan logout.
+
+### Assignment 9
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` menghubungkan properti camelCase Dart seperti `startYear` dan `endYear` dengan key snake_case DRF `start_year` dan `end_year`. Model typed memisahkan serialisasi dari widget dan mencegah kesalahan nama serta tipe. `@JsonKey(includeToJson: false)` mencegah UUID yang ditetapkan server dan field read-only seperti star_count ikut dikirim pada POST. Contoh bug yang dicegah: mengirim startYear alih-alih start_year membuat DRF menganggap field wajib tidak diisi. Pendidikan berlangsung menggunakan null pada end_year, bukan string.
+2. Future diinisialisasi dalam initState agar satu pembukaan layar menghasilkan satu request awal. Build dapat dipanggil berulang karena perubahan state atau tema; membuat Future di sana menyebabkan request berulang. Refresh dan Retry sengaja mengganti Future melalui setState. ApiException mempertahankan status HTTP dan body sehingga 401 memicu login ulang, 403 dibedakan dari kegagalan server, dan error GET tidak dianggap daftar kosong. Null menghilangkan informasi tersebut.
+3. SessionAuthentication menggunakan cookie sesi Django dan membutuhkan CSRF pada request mutasi yang diautentikasi melalui sesi. TokenAuthentication menggunakan header Authorization: Token dan tidak bergantung pada cookie browser, sehingga cocok untuk Flutter. SessionAuthentication tetap tersedia untuk website Django dan browsable API. TokenAuthentication didahulukan pada endpoint Education agar token tidak valid menghasilkan 401; token valid tanpa izin tetap menerima 403. AuthState menyimpan token selama sesi aplikasi dan menghapusnya ketika logout atau ketika sesi ditolak. HTTPS diperlukan pada deployment.
+4. Job build memanggil very_good_workflows untuk setup Flutter, instalasi dependency, code generation, format, analyze, test dan coverage. Job build_apk bergantung pada build, menyiapkan Flutter kembali pada runner terpisah, menghasilkan file JSON, membuat APK release dengan API_BASE_URL, lalu mengunggah artefak. Generated *.g.dart tidak disimpan di Git karena dapat direproduksi dari model dan dependency; ini mengurangi diff serta konflik merge. CI menghasilkan file tersebut sebelum analisis dan build, sedangkan analyzer mengecualikannya dari pemeriksaan lint langsung.
+
+### AI Usage Disclosure - Assignment 9
+
+ChatGPT digunakan secara ekstensif untuk membaca requirement dan rubrik, mengaudit source code, menulis implementasi, automated tests, konfigurasi CI, dokumentasi dan jawaban reflektif, serta melakukan commit GitHub secara langsung. Prompt utama meminta pengerjaan hingga target nilai 4 dan mempertahankan format sebelumnya. Strategi prompting menggunakan source code Tutorial 10 dan serializer Assignment 6 sebagai basis, lalu memperluas pola Project pada Education.
+
+Audit menemukan bahwa endpoint Education masih membatasi autentikasi pada SessionAuthentication meski Project sudah memakai konfigurasi global. Perubahan backend menambahkan TokenAuthentication sebelum SessionAuthentication dan validasi urutan tahun. Model Flutter menggunakan endpoint singular /education/, UUID string, tahun selesai nullable, dan field star read-only. Hal ini menunjukkan bahwa menyalin pola Project tanpa memeriksa serializer dan permission aktual dapat menghasilkan integrasi yang salah.
+
+Runtime AI tidak memiliki Flutter SDK sehingga format, analyzer, automated tests, CI hijau, dan deployment tidak diklaim berhasil sebelum ada bukti. Perubahan dibuat oleh AI, bukan diklaim sebagai implementasi atau verifikasi manual mahasiswa. Pengguna perlu meninjau kode, menguji backend dan memeriksa Actions sebelum menyatakan seluruh fitur berhasil.
