@@ -19,6 +19,7 @@ class MyHomePage extends StatelessWidget {
       const ItemHomepage('Lihat Proyek', Icons.folder, Colors.blue),
       const ItemHomepage('Tambah Proyek', Icons.add_circle, Colors.green),
       const ItemHomepage('Tambah Edukasi', Icons.school, Colors.orange),
+      const ItemHomepage('Lihat Edukasi', Icons.school_outlined, Colors.teal),
       ItemHomepage(
         isLoggedIn ? 'Logout' : 'Login',
         isLoggedIn ? Icons.logout : Icons.login,
