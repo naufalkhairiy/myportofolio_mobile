@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -68,9 +69,24 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.school_outlined),
+            title: const Text('View Education'),
+            onTap: () => _navigate(context, const EducationListScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Education'),
-            onTap: () {
-              _navigate(context, const EducationFormPage());
+            onTap: () async {
+              final allowed = await ensureLoggedIn(context);
+              if (!context.mounted || !allowed) return;
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              final created = await navigator.push<bool>(
+                MaterialPageRoute(builder: (_) => const EducationFormPage()),
+              );
+              if (!navigator.mounted || created != true) return;
+              await navigator.push<void>(
+                MaterialPageRoute(builder: (_) => const EducationListScreen()),
+              );
             },
           ),
           const Divider(),
