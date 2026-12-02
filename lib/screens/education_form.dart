@@ -36,30 +36,34 @@ class _EducationFormPageState extends State<EducationFormPage> {
     final institution = _institutionController.text.trim();
     final program = _programController.text.trim();
     final startYear = _startYearController.text.trim();
-    final endYear = _isOngoing ? 'Masih berlangsung' : _endYearController.text.trim();
+    final endYear = _isOngoing
+        ? 'Masih berlangsung'
+        : _endYearController.text.trim();
 
-      showDialog<void>(
-        context: context, 
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: const Text('Ringkasan Edukasi'),
-            content: SingleChildScrollView(
-              child: Text(
-                'Institusi: $institution\n'
-                'Program: ${program.isEmpty ? "-" : program}\n'
-                'Tahun Mulai: $startYear\n'
-                'Tahun Selesai: $endYear',
-              ),
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Ringkasan Edukasi'),
+          content: SingleChildScrollView(
+            child: Text(
+              'Institusi: $institution\n'
+              'Program: ${program.isEmpty ? "-" : program}\n'
+              'Tahun Mulai: $startYear\n'
+              'Tahun Selesai: $endYear',
             ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                }, 
-                child: const Text('OK'),),
-            ],
-          );
-        },);
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -70,21 +74,18 @@ class _EducationFormPageState extends State<EducationFormPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
-      drawer:const LeftDrawer(),
+      drawer: const LeftDrawer(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formkey,
-            child:Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
                   'Informasi Pendidikan',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 20),
 
@@ -119,9 +120,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
                 TextFormField(
                   controller: _startYearController,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   maxLength: 4,
                   decoration: const InputDecoration(
                     labelText: 'Tahun Mulai',
@@ -131,25 +130,25 @@ class _EducationFormPageState extends State<EducationFormPage> {
                   validator: (value) {
                     final year = int.tryParse(value?.trim() ?? "");
 
-                    if(year == null || year <= 0 || value!.trim().length != 4) {
+                    if (year == null || year <= 0 || value!.trim().length != 4) {
                       return 'Masukkan tahun mulai 4 digit yang valid!';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12,),
+                const SizedBox(height: 12),
 
                 SwitchListTile(
-                  title: const Text('Masih menempuh pendidikan'), 
+                  title: const Text('Masih menempuh pendidikan'),
                   subtitle: const Text('Aktifkan jika belum lulus'),
                   value: _isOngoing,
                   onChanged: (value) {
                     setState(() {
-                    _isOngoing = value;
-                    if (value) {
-                      _endYearController.clear();
-                    }
-                  });
+                      _isOngoing = value;
+                      if (value) {
+                        _endYearController.clear();
+                      }
+                    });
                   },
                 ),
                 const SizedBox(height: 12),
@@ -158,9 +157,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
                   controller: _endYearController,
                   enabled: !_isOngoing,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   maxLength: 4,
                   decoration: const InputDecoration(
                     labelText: 'Tahun Selesai',
@@ -168,17 +165,19 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
-                    if(_isOngoing) {
+                    if (_isOngoing) {
                       return null;
                     }
 
-                    final endYear = int.tryParse(value?.trim() ?? '',);
+                    final endYear = int.tryParse(value?.trim() ?? '');
 
-                    if (endYear == null || endYear < 0 || value!.trim().length != 4) {
+                    if (endYear == null ||
+                        endYear < 0 ||
+                        value!.trim().length != 4) {
                       return 'Masukkan tahun selesai 4 digit';
                     }
 
-                    final startYear = int.tryParse(_startYearController.text.trim(),);
+                    final startYear = int.tryParse(_startYearController.text.trim());
 
                     if (startYear != null && endYear < startYear) {
                       return 'Tahun selesai tidak boleh lebih awal';
@@ -191,12 +190,14 @@ class _EducationFormPageState extends State<EducationFormPage> {
 
                 ElevatedButton.icon(
                   onPressed: _saveEducation,
-                   icon: const Icon(Icons.save),
-                   label: const Text('Simpan')),
+                  icon: const Icon(Icons.save),
+                  label: const Text('Simpan'),
+                ),
               ],
             ),
           ),
-        ))
+        ),
+      ),
     );
   }
 }
